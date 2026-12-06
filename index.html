@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA PRIME | Enterprise Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080c14;color:#edf3fc;font-family:Arial,Tahoma,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.sidebar{position:fixed;right:0;top:0;bottom:0;width:245px;background:#0d1420;border-left:1px solid #263246;padding:22px 14px;z-index:5;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:25px}
+.logo{background:linear-gradient(135deg,#48a7ff,#174b8d);width:43px;height:43px;border-radius:12px;display:grid;place-items:center;font-size:25px;font-weight:bold}
+.brand h2{font-size:16px;margin:0;letter-spacing:1px}
+.brand small{font-size:9px;color:#8494aa}
+.label{color:#687b94;font-size:10px;margin:20px 10px 8px}
+.nav{width:100%;padding:12px;text-align:right;border:0;background:transparent;color:#aab8ca;border-radius:8px;margin:2px 0;font-size:13px}
+.nav:hover,.nav.active{background:#1a2d46;color:#70baff;border-right:3px solid #48a7ff}
+.main{margin-right:245px;padding:25px;max-width:1600px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:10px}
+header h1{font-size:22px;margin:0}
+header p{font-size:11px;color:#8494aa;margin:5px 0}
+.btn{border:0;background:#3289e8;color:white;padding:10px 15px;border-radius:8px;font-size:12px;font-weight:bold}
+.btn.secondary{background:#243349}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}
+.card{background:#111a28;border:1px solid #263246;border-radius:12px;padding:17px;margin-bottom:15px}
+.card small{color:#92a1b6;font-size:11px}
+.number{font-size:23px;font-weight:bold;margin-top:13px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:15px}
+.card h3{font-size:14px;margin:0 0 17px}
+.chart{height:180px;display:flex;align-items:end;gap:12px;padding:10px 5px}
+.chart div{flex:1;background:linear-gradient(#64b8ff,#1d64a9);border-radius:5px 5px 0 0;position:relative}
+.chart span{position:absolute;bottom:-23px;right:0;left:0;text-align:center;color:#8292a9;font-size:9px}
+.page{display:none}.page.active{display:block}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:right;padding:13px 9px;border-bottom:1px solid #263246;font-size:11px}
+th{color:#8c9cb2}
+.table{overflow:auto}
+.tools{display:flex;justify-content:space-between;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+input,select{background:#0b111c;border:1px solid #2b3a50;color:white;padding:10px;border-radius:8px;max-width:100%}
+.status{color:#6ee0ad;background:#18382f;padding:4px 8px;border-radius:15px}
+.status.pending{color:#f1c56d;background:#40351f}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal-bg.show{display:flex}
+.modal{background:#121c2b;border:1px solid #34445b;border-radius:14px;padding:22px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+.modal h3{margin-top:0}
+.field{margin:12px 0}
+.field label{display:block;font-size:11px;color:#a0afc2;margin-bottom:6px}
+.field input,.field select{width:100%}
+.actions{display:flex;gap:8px;margin-top:18px}
+.empty{text-align:center;color:#8494aa;padding:25px}
+.activity{font-size:12px;color:#aab8ca;line-height:2.3}
+footer{text-align:center;color:#56647a;font-size:10px;padding:30px}
+@media(max-width:950px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .sidebar{position:relative;width:100%;height:auto;bottom:auto;padding:10px}
+ .brand{padding:5px;margin-bottom:5px}
+ .label{display:none}
+ .navs{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+ .nav{font-size:11px;padding:9px}
+ .main{margin:0;padding:14px}
+ header h1{font-size:17px}
+ .stats{gap:8px}.card{padding:13px}
+ .number{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+ <div class="brand">
+  <div class="logo">N</div>
+  <div><h2>NOVA PRIME</h2><small>ENTERPRISE MANAGEMENT</small></div>
+ </div>
+ <div class="label">القائمة الرئيسية</div>
+ <div class="navs">
+  <button class="nav active" data-page="dashboard">▦ لوحة التحكم</button>
+  <button class="nav" data-page="finance">◈ الإدارة المالية</button>
+  <button class="nav" data-page="employees">♙ الموظفون</button>
+  <button class="nav" data-page="agents">♧ الوكلاء</button>
+  <button class="nav" data-page="projects">▣ المشاريع</button>
+  <button class="nav" data-page="customers">♧ العملاء</button>
+  <button class="nav" data-page="reports">▤ التقارير</button>
+  <button class="nav" data-page="settings">⚙ الإعدادات</button>
+ </div>
+ <div style="margin-top:30px;border-top:1px solid #263246;padding:18px 8px">
+  <b style="font-size:12px">NOVA ADMIN</b><br>
+  <small style="color:#8290a5">System Administrator</small>
+ </div>
+</aside>
+
+<main class="main">
+<header>
+ <div>
+  <h1 id="title">لوحة التحكم</h1>
+  <p>مرحباً بك في نظام NOVA PRIME</p>
+ </div>
+ <button class="btn" onclick="openModal()">＋ إضافة جديد</button>
+</header>
+
+<section class="page active" id="dashboard">
+ <div class="stats">
+  <div class="card"><small>إجمالي الإيرادات</small><div class="number" id="income">0</div><small>دينار عراقي</small></div>
+  <div class="card"><small>إجمالي المصروفات</small><div class="number" id="expense">0</div><small>دينار عراقي</small></div>
+  <div class="card"><small>عدد الموظفين</small><div class="number" id="employeeCount">0</div><small>موظف مسجل</small></div>
+  <div class="card"><small>المشاريع النشطة</small><div class="number" id="projectCount">0</div><small>مشروع قيد التنفيذ</small></div>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <h3>نظرة عامة على الأداء</h3>
+   <div class="chart">
+    <div style="height:35%"><span>يوليو</span></div>
+    <div style="height:50%"><span>أغسطس</span></div>
+    <div style="height:43%"><span>سبتمبر</span></div>
+    <div style="height:70%"><span>أكتوبر</span></div>
+    <div style="height:58%"><span>نوفمبر</span></div>
+    <div style="height:90%"><span>ديسمبر</span></div>
+   </div>
+  </div>
+  <div class="card">
+   <h3>آخر النشاطات</h3>
+   <div class="activity" id="activity">لا توجد نشاطات حتى الآن</div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>أحدث المشاريع</h3>
+  <div class="table" id="recentProjects"></div>
+ </div>
+</section>
+
+<section class="page" id="finance">
+ <div class="card">
+  <div class="tools">
+   <h3>السجل المالي</h3>
+   <button class="btn" onclick="openModal('finance')">＋ إضافة عملية مالية</button>
+  </div>
+  <div id="financeTable"></div>
+ </div>
+</section>
+
+<section class="page" id="employees">
+ <div class="card">
+  <div class="tools"><h3>إدارة الموظفين</h3><button class="btn" onclick="openModal('employees')">＋ موظف جديد</button></div>
+  <input placeholder="بحث عن موظف..." oninput="renderTable('employees',this.value)">
+  <div id="employeesTable"></div>
+ </div>
+</section>
+
+<section class="page" id="agents">
+ <div class="card">
+  <div class="tools"><h3>إدارة الوكلاء</h3><button class="btn" onclick="openModal('agents')">＋ وكيل جديد</button></div>
+  <input placeholder="بحث عن وكيل..." oninput="renderTable('agents',this.value)">
+  <div id="agentsTable"></div>
+ </div>
+</section>
+
+<section class="page" id="projects">
+ <div class="card">
+  <div class="tools"><h3>إدارة المشاريع</h3><button class="btn" onclick="openModal('projects')">＋ مشروع جديد</button></div>
+  <input placeholder="بحث عن مشروع..." oninput="renderTable('projects',this.value)">
+  <div id="projectsTable"></div>
+ </div>
+</section>
+
+<section class="page" id="customers">
+ <div class="card">
+  <div class="tools"><h3>إدارة العملاء</h3><button class="btn" onclick="openModal('customers')">＋ عميل جديد</button></div>
+  <input placeholder="بحث عن عميل..." oninput="renderTable('customers',this.value)">
+  <div id="customersTable"></div>
+ </div>
+</section>
+
+<section class="page" id="reports">
+ <div class="stats">
+  <div class="card"><small>الإيرادات</small><div class="number" id="rIncome">0</div></div>
+  <div class="card"><small>المصروفات</small><div class="number" id="rExpense">0</div></div>
+  <div class="card"><small>الموظفون</small><div class="number" id="rEmployees">0</div></div>
+  <div class="card"><small>الوكلاء</small><div class="number" id="rAgents">0</div></div>
+ </div>
+ <div class="card"><h3>ملخص الشركة</h3><p id="summary" style="font-size:13px;color:#aab8ca"></p><button class="btn" onclick="window.print()">طباعة التقرير</button></div>
+</section>
+
+<section class="page" id="settings">
+ <div class="card">
+  <h3>إعدادات النظام</h3>
+  <div class="field"><label>اسم الشركة</label><input id="company" value="NOVA PRIME"></div>
+  <button class="btn" onclick="saveCompany()">حفظ الاسم</button>
+  <hr style="border-color:#263246;margin:25px 0">
+  <h3>إدارة البيانات</h3>
+  <p style="font-size:12px;color:#8290a5">إعادة ضبط جميع بيانات النموذج التجريبي.</p>
+  <button class="btn secondary" onclick="resetData()">حذف جميع البيانات التجريبية</button>
+ </div>
+</section>
+
+<footer>NOVA PRIME © 2026 — ENTERPRISE MANAGEMENT SYSTEM</footer>
+</main>
+
+<div class="modal-bg" id="modal">
+ <div class="modal">
+  <h3 id="modalTitle">إضافة سجل</h3>
+  <div id="fields"></div>
+  <div class="actions">
+   <button class="btn" onclick="saveRecord()">حفظ</button>
+   <button class="btn secondary" onclick="closeModal()">إلغاء</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const types=['employees','agents','projects','customers','finance'];
+const titles={
+ dashboard:'لوحة التحكم',finance:'الإدارة المالية',
+ employees:'إدارة الموظفين',agents:'إدارة الوكلاء',
+ projects:'إدارة المشاريع',customers:'إدارة العملاء',
+ reports:'التقارير والإحصائيات',settings:'إعدادات النظام'
+};
+let db={};
+types.forEach(t=>{
+ try{db[t]=JSON.parse(localStorage.getItem('nova_'+t))||[]}
+ catch(e){db[t]=[]}
+});
+let current='employees';
+
+document.querySelectorAll('.nav').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page=button.dataset.page;
+  document.getElementById(page).classList.add('active');
+  document.getElementById('title').textContent=titles[page];
+ });
+});
+
+function persist(){
+ types.forEach(t=>localStorage.setItem('nova_'+t,JSON.stringify(db[t])));
+ renderAll();
+}
+function format(n){return Number(n||0).toLocaleString('en-US')+' د.ع'}
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+const configs={
+ employees:{
+  title:'إضافة موظف',
+  fields:[['name','اسم الموظف'],['role','الوظيفة'],['phone','رقم الهاتف'],['salary','الراتب','number'],['status','الحالة','select',['نشط','إجازة']]]
+ },
+ agents:{
+  title:'إضافة وكيل',
+  fields:[['name','اسم الوكيل'],['area','المنطقة'],['phone','رقم الهاتف'],['commission','العمولة','number'],['status','الحالة','select',['نشط','معلق']]]
+ },
+ projects:{
+  title:'إضافة مشروع',
+  fields:[['name','اسم المشروع'],['client','العميل'],['budget','الميزانية','number'],['date','موعد التسليم','date'],['status','الحالة','select',['قيد التنفيذ','مكتمل','متوقف']]]
+ },
+ customers:{
+  title:'إضافة عميل',
+  fields:[['name','اسم العميل'],['company','الشركة'],['phone','رقم الهاتف'],['email','البريد الإلكتروني']]
+ },
+ finance:{
+  title:'إضافة عملية مالية',
+  fields:[['description','وصف العملية'],['amount','المبلغ','number'],['kind','نوع العملية','select',['إيراد','مصروف']],['date','التاريخ','date']]
+ }
+};
+function openModal(type){
+ current=type||document.querySelector('.page.active').id;
+ if(!configs[current])current='employees';
+ const config=configs[current];
+ document.getElementById('modalTitle').textContent=config.title;
+ document.getElementById('fields').innerHTML=config.fields.map(f=>{
+  let control=f[2]==='select'
+   ?'<select id="f_'+f[0]+'">'+f[3].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>'
+   :'<input id="f_'+f[0]+'" type="'+(f[2]||'text')+'" '+(f[2]==='number'?'min="0"':'')+'>';
+  return '<div class="field"><label>'+esc(f[1])+'</label>'+control+'</div>';
+ }).join('');
+ document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function saveRecord(){
+ const record={id:Date.now()};
+ configs[current].fields.forEach(f=>{
+  record[f[0]]=document.getElementById('f_'+f[0]).value.trim();
+ });
+ const key=current==='finance'?'description':'name';
+ if(!record[key]){alert('يرجى إدخال الاسم أو الوصف');return}
+ const amountField=['salary','commission','budget','amount'].find(k=>k in record);
+ if(amountField && (record[amountField]===''||Number(record[amountField])<0)){
+  alert('يرجى إدخال مبلغ صحيح');return;
+ }
+ db[current].unshift(record);
+ persist();closeModal();alert('تم حفظ البيانات بنجاح');
+}
+function removeRecord(type,id){
+ if(!confirm('هل تريد حذف هذا السجل؟'))return;
+ db[type]=db[type].filter(x=>x.id!==id);
+ persist();
+}
+function renderTable(type,search=''){
+ const target=document.getElementById(type+'Table');
+ if(!target)return;
+ const columns={
+  employees:[['name','الموظف'],['role','الوظيفة'],['phone','الهاتف'],['salary','الراتب'],['status','الحالة']],
+  agents:[['name','الوكيل'],['area','المنطقة'],['phone','الهاتف'],['commission','العمولة'],['status','الحالة']],
+  projects:[['name','المشروع'],['client','العميل'],['budget','الميزانية'],['date','التاريخ'],['status','الحالة']],
+  customers:[['name','العميل'],['company','الشركة'],['phone','الهاتف'],['email','البريد الإلكتروني']],
+  finance:[['description','العملية'],['amount','المبلغ'],['kind','النوع'],['date','التاريخ']]
+ };
+ const rows=db[type].filter(x=>Object.values(x).some(v=>String(v).toLowerCase().includes(search.toLowerCase())));
+ if(!rows.length){target.innerHTML='<div class="empty">لا توجد بيانات مسجلة حالياً</div>';return}
+ target.innerHTML='<table><thead><tr>'+columns[type].map(c=>'<th>'+c[1]+'</th>').join('')+'<th>إجراء</th></tr></thead><tbody>'+
+ rows.map(x=>'<tr>'+columns[type].map(c=>{
+  let value=x[c[0]]||'—';
+  if(['salary','commission','budget','amount'].includes(c[0]))value=format(value);
+  if(c[0]==='status'||c[0]==='kind')value='<span class="status '+(value==='متوقف'||value==='معلق'||value==='مصروف'?'pending':'')+'">'+esc(value)+'</span>';
+  else value=esc(value);
+  return '<td>'+value+'</td>';
+ }).join('')+'<td><button class="btn secondary" style="padding:6px 9px" onclick="removeRecord(\''+type+'\','+x.id+')">حذف</button></td></tr>').join('')+
+ '</tbody></table>';
+}
+function renderAll(){
+ types.forEach(t=>renderTable(t));
+ const income=db.finance.filter(x=>x.kind==='إيراد').reduce((s,x)=>s+Number(x.amount),0);
+ const expense=db.finance.filter(x=>x.kind==='مصروف').reduce((s,x)=>s+Number(x.amount),0);
+ document.getElementById('income').textContent=format(income);
+ document.getElementById('expense').textContent=format(expense);
+ document.getElementById('employeeCount').textContent=db.employees.length;
+ document.getElementById('projectCount').textContent=db.projects.filter(x=>x.status==='قيد التنفيذ').length;
+ document.getElementById('rIncome').textContent=format(income);
+ document.getElementById('rExpense').textContent=format(expense);
+ document.getElementById('rEmployees').textContent=db.employees.length;
+ document.getElementById('rAgents').textContent=db.agents.length;
+ document.getElementById('summary').textContent='عدد الموظفين: '+db.employees.length+' | الوكلاء: '+db.agents.length+' | المشاريع: '+db.projects.length+' | العملاء: '+db.customers.length+' | صافي الرصيد: '+format(income-expense);
+ document.getElementById('recentProjects').innerHTML=db.projects.length
+ ?'<table><tr><th>المشروع</th><th>العميل</th><th>الحالة</th></tr>'+db.projects.slice(0,5).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.client)+'</td><td>'+esc(x.status)+'</td></tr>').join('')+'</table>'
+ :'<div class="empty">أضف أول مشروع حتى يظهر هنا</div>';
+ const activities=[...db.finance,...db.projects,...db.employees].sort((a,b)=>b.id-a.id).slice(0,6);
+ document.getElementById('activity').innerHTML=activities.length
+ ?activities.map(x=>'<div>● '+esc(x.description||x.name)+'</div>').join('')
+ :'لا توجد نشاطات حتى الآن';
+}
+function saveCompany(){
+ const name=document.getElementById('company').value.trim();
+ if(name){document.querySelector('.brand h2').textContent=name;localStorage.setItem('nova_company',name);alert('تم الحفظ')}
+}
+function resetData(){
+ if(!confirm('سيتم حذف جميع البيانات، هل أنت متأكد؟'))return;
+ types.forEach(t=>{db[t]=[];localStorage.removeItem('nova_'+t)});
+ renderAll();alert('تمت إعادة ضبط البيانات');
+}
+const company=localStorage.getItem('nova_company');
+if(company){
+ document.querySelector('.brand h2').textContent=company;
+ document.getElementById('company').value=company;
+}
+renderAll();
+</script>
+</body>
+</html>
